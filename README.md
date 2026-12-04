@@ -36,6 +36,23 @@ The only setup which should be required is to save your AoC session token so tha
 6. Search through the "Request Headers" for a header named cookie.
 7. You should find one value named Cookie that starts with "session=", followed by a long string of hexadecimal characters. Copy the hex part of the value (without "session=") and save it to Cookie.txt
 
+Input encryption:
+Advent of Code asks that puzzle inputs are not shared publicly, so `.gitattributes` marks `Source/Days/**/input*.txt` and `Source/Days/**/tests.yaml` for encryption with [git-crypt](https://github.com/AGWA/git-crypt). The key is not part of the repository, so every clone needs a one time setup. Git silently ignores the encryption filter in a clone where this has not been done and commits the inputs in plaintext, so the runner refuses to run until it is.
+
+In a new repository (or a fork, which needs its own key):
+```
+git-crypt init
+git-crypt export-key ../aoc.key
+```
+Keep the exported key somewhere safe outside the repository. Without it the committed inputs cannot be decrypted.
+
+In another clone of a repository which already has a key:
+```
+git-crypt unlock ../aoc.key
+```
+
+`git-crypt status` lists which files are encrypted. If you do not want to use git-crypt, set `RequireGitCrypt` to `false` in App.config and add the inputs to `.gitignore` instead.
+
 Command line options:
 NewDay			This will copy the template Day from Source/Day00 to the next available numbered day (Source/Day01, Source/Day02, etc.). The new class will have a namespace which matches the directory name to prevent clashes.
 all				This will run all Day solutions defined in the project

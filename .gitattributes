@@ -61,3 +61,11 @@
 #*.PDF   diff=astextplain
 #*.rtf   diff=astextplain
 #*.RTF   diff=astextplain
+
+###############################################################################
+# Encrypt puzzle inputs with git-crypt (see README). Requires `git-crypt init`
+# or `git-crypt unlock` in each clone; without it git ignores this filter and
+# commits the files in plaintext.
+###############################################################################
+Source/Days/**/input*.txt filter=git-crypt diff=git-crypt
+Source/Days/**/tests.yaml filter=git-crypt diff=git-crypt

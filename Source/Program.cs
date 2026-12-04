@@ -82,6 +82,65 @@ To download inputs you need to copy your AoC cookie to {CookiePath}:
         return true;
     }
 
+    // Returns the exit code of a git command, or null if git could not be started.
+    static int? Git(string arguments)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo("git", arguments)
+            {
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+            });
+            process.StandardOutput.ReadToEnd();
+            process.StandardError.ReadToEnd();
+            process.WaitForExit();
+            return process.ExitCode;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    // .gitattributes marks puzzle inputs for encryption with git-crypt, but git silently ignores
+    // that filter in a clone where git-crypt has not been set up and commits the inputs in plaintext.
+    public static bool CheckGitCrypt()
+    {
+        if (string.Equals(ConfigurationManager.AppSettings["RequireGitCrypt"], "false", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // Nothing can be committed if git is missing or this is not a repository.
+        if (Git("rev-parse --is-inside-work-tree") != 0)
+        {
+            return true;
+        }
+
+        if (Git("config --get filter.git-crypt.clean") == 0)
+        {
+            return true;
+        }
+
+        Trace.WriteLine(@"
+Puzzle inputs are encrypted with git-crypt, but git-crypt is not set up in this clone.
+Until it is, inputs would be committed in plaintext, and inputs already in the repository are unreadable.
+
+If this repository has no key yet:
+    git-crypt init
+    git-crypt export-key <path outside the repository>    (keep this safe, it cannot be recovered)
+
+If you already have a key for this repository:
+    git-crypt unlock <path to key file>
+
+To run without git-crypt, set RequireGitCrypt to false in App.config.
+");
+        return false;
+    }
+
     public static void Main(string[] args)
     {
         if (!Debugger.IsAttached)
@@ -94,7 +153,7 @@ To download inputs you need to copy your AoC cookie to {CookiePath}:
         int part = 0;
         bool newDay = false;
 
-        if (!CheckCookie())
+        if (!CheckCookie() || !CheckGitCrypt())
         {
             return;
         }
