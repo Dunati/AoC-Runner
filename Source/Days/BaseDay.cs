@@ -129,7 +129,7 @@ public class BaseDay
             .WithNamingConvention(UnderscoredNamingConvention.Instance)
             .Build();
         string yaml = File.ReadAllText(testFile);
-        var allTests = deserializer.Deserialize<TestCase[]>(yaml);
+        var allTests = deserializer.Deserialize<TestCase[]>(yaml) ?? [];
 
         int testNum = 0;
         foreach (var test in allTests)
@@ -161,7 +161,7 @@ public class BaseDay
 
     public int Number => int.Parse(Name[3..]);
 
-    public int Part { get => 0; }
+    public virtual int Part => 0;
 
 
     public bool InTest { get; set; }
