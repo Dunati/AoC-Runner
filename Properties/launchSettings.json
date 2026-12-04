@@ -3,12 +3,12 @@
     "Runner": {
       "commandName": "Project",
       "commandLineArgs": "",
-      "workingDirectory": "$(ProjectDir)"
+      "workingDirectory": "."
     },
     "NewDay": {
       "commandName": "Project",
       "commandLineArgs": "NewDay",
-      "workingDirectory": "$(ProjectDir)"
+      "workingDirectory": "."
     }
   }
 }
