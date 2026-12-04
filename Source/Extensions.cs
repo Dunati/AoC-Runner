@@ -1,5 +1,19 @@
 ﻿public static class Extensions
 {
+    public static char[][] ToMap(this string str, bool invert_y = true, int border = 0, char border_char = (char)0)
+    {
+        string borderline="";
+        if (border > 0)
+        {
+            borderline = new string(border_char, 2*border+str.Lines().FirstOrDefault().Length);
+        }
+        if (invert_y)
+        {
+            return Enumerable.Repeat(borderline, border).Concat(str.Lines()).Concat(Enumerable.Repeat(borderline, border)).Select(x => (new string(border_char, border) + x + new string(border_char, border)).ToCharArray()).Reverse().ToArray();
+        }
+
+        return Enumerable.Repeat(borderline, border).Concat(str.Lines()).Concat(Enumerable.Repeat(borderline, border)).Select(x => (new string(border_char, border) + x + new string(border_char, border)).ToCharArray()).ToArray();
+    }
     public static bool IsPositivePowerOfTwo(this int value)
     {
         return value > 0 && (value & (value - 1)) == 0;
@@ -49,6 +63,24 @@
     }
 
 
+    public static IEnumerable<double> ToDoubles(this string str, string separator = "\r\n")
+    {
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToDoubles(separator);
+    }
+    public static IEnumerable<double> ToDoubles(this IEnumerable<string> str, string separator = "\r\n")
+    {
+        return str.Select(x => Convert.ToDouble(x));
+    }
+
+    public static IEnumerable<Int16> ToShorts(this string str, int @base = 10, string separator = "\r\n")
+    {
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToShorts(@base, separator);
+    }
+    public static IEnumerable<Int16> ToShorts(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
+    {
+        return str.Select(x => Convert.ToInt16(x, @base));
+    }
+
     public static IEnumerable<int> ToInts(this string str, int @base = 10, string separator = "\r\n")
     {
         return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToInts(@base, separator);
@@ -56,6 +88,15 @@
     public static IEnumerable<int> ToInts(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
     {
         return str.Select(x => Convert.ToInt32(x, @base));
+    }
+
+    public static IEnumerable<Int64> ToInt64s(this string str, int @base = 10, string separator = "\r\n")
+    {
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToInt64s(@base, separator);
+    }
+    public static IEnumerable<Int64> ToInt64s(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
+    {
+        return str.Select(x => Convert.ToInt64(x, @base));
     }
     public static IEnumerable<int> ToSortedInt(this string str, int @base = 10, string separator = "\r\n")
     {

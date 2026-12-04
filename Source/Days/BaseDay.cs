@@ -1,3 +1,4 @@
+using System.Configuration;
 using System.IO;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
@@ -37,7 +38,6 @@ public class BaseDay
     protected Stopwatch Stopwatch;
     public string Run(int part)
     {
-        Stopwatch = Stopwatch.StartNew();
         string partName = $"Source/Days/{Name}/input{part}.txt";
         if (!File.Exists(partName))
         {
@@ -49,12 +49,30 @@ public class BaseDay
             }
         }
 
-        string result = "";
-        result = Run(part, File.ReadAllText(partName), false);
-        if (Stopwatch != null)
+        double.TryParse(ConfigurationManager.AppSettings["Benchmark"], out double benchmark);
+        string rawData = File.ReadAllText(partName);
+        var total = Stopwatch.StartNew();
+        Stopwatch = Stopwatch.StartNew();
+        string result = Run(part, rawData, false);
+        Trace.WriteLine($"\n  Solution: {Stopwatch.Elapsed.TotalMilliseconds}ms");
+        Stopwatch = null;
+        double elapsed = total.Elapsed.TotalMilliseconds;
+        if (benchmark > elapsed)
         {
-            Trace.WriteLine($"\n  Solution: {Stopwatch.Elapsed.TotalMilliseconds}ms");
-            Stopwatch = null;
+            int warmup = (int)((benchmark * .1) / elapsed);
+            int iterations = Max(1, (int)((benchmark * .9) / elapsed));
+            Trace.WriteLine($"  Benchmarking for {benchmark}ms with warmup: {warmup} iterations: {iterations}");
+
+            for (int i = 0; i < warmup; i++)
+            {
+                Run(part, rawData, false);
+            }
+            var timer = Stopwatch.StartNew();
+            for (int i = 0; i < iterations; i++)
+            {
+                Run(part, rawData, false);
+            }
+            Trace.WriteLine($"  Benchmark:       {timer.Elapsed.TotalMilliseconds / iterations:0.000}ms");
         }
         return result;
     }

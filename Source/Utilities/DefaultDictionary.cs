@@ -1,6 +1,6 @@
 ﻿
 
-public class DefaultDictionary<TKey, TValue> :IEnumerable<KeyValuePair<TKey, TValue>>
+public class DefaultDictionary<TKey, TValue> : IEnumerable<KeyValuePair<TKey, TValue>>
 {
 
     public bool ContainsKey(TKey index)
@@ -12,18 +12,39 @@ public class DefaultDictionary<TKey, TValue> :IEnumerable<KeyValuePair<TKey, TVa
 
     public Dictionary<TKey, TValue>.KeyCollection Keys => entries.Keys;
 
+    public TValue Get(TKey index, Func<TValue> @default)
+    {
+        TValue value = default(TValue);
+        if (!entries.TryGetValue(index, out value))
+        {
+            value = @default();
+            entries[index] = value;
+        }
+
+        return value;
+    }
+
+    public Func<TKey,TValue> Default { get; set; } = (TKey) => { return default(TValue); };
+    public bool InsertOnDefaultReference { get; set; } = false;
 
     public TValue this[TKey index]
     {
         get
         {
-            TValue value = default(TValue);
-            entries.TryGetValue(index, out value);
-            return value;
+            if (entries.TryGetValue(index, out var value))
+            {
+                return value;
+            }
+            var new_value = Default(index);
+            if (InsertOnDefaultReference)
+            {
+                entries[index] = new_value;
+            }
+            return new_value;
         }
         set
         {
-            if (value.Equals(default(TValue)))
+            if (!InsertOnDefaultReference && EqualityComparer<TValue>.Default.Equals(value, Default(index)))
             {
                 entries.Remove(index);
             }
@@ -34,13 +55,16 @@ public class DefaultDictionary<TKey, TValue> :IEnumerable<KeyValuePair<TKey, TVa
         }
     }
 
+
     public int Count => entries.Count;
 
     public DefaultDictionary<TKey, TValue> Clone()
     {
         var dict = new DefaultDictionary<TKey, TValue>();
 
-        dict.entries = entries.ToDictionary(x => x.Key, x=>x.Value );
+        dict.Default = Default;
+        dict.InsertOnDefaultReference = InsertOnDefaultReference;
+        dict.entries = entries.ToDictionary(x => x.Key, x => x.Value);
         return dict;
     }
 

@@ -69,3 +69,4 @@
 ###############################################################################
 Source/Days/**/input*.txt filter=git-crypt diff=git-crypt
 Source/Days/**/tests.yaml filter=git-crypt diff=git-crypt
+Source/Days/Day00/** !filter !diff

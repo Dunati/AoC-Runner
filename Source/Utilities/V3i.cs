@@ -2,6 +2,16 @@
 record struct V3i(int X, int Y, int Z)
 {
     public V3i() : this(0, 0, 0) { }
+    public V3i(IEnumerable<int> n) : this()
+    {
+        using var a = n.GetEnumerator();
+        a.MoveNext();
+        this.X = a.Current;
+        a.MoveNext();
+        this.Y = a.Current;
+        a.MoveNext();
+        this.Z = a.Current;
+    }
     public V3i(int all) : this(all, all, all) { }
     public static implicit operator V3i((int x, int y, int z) a) => new V3i(a.x, a.y, a.z);
 
@@ -33,6 +43,14 @@ record struct V3i(int X, int Y, int Z)
     public static V3i Max(V3i a, V3i b)
     {
         return (Math.Max(a.X, b.X), Math.Max(a.Y, b.Y), Math.Max(a.Z, b.Z));
+    }
+
+    public static long DistanceSquared(V3i a, V3i b)
+    {
+        long x = (long)a.X - b.X;
+        long y = (long)a.Y - b.Y;
+        long z = (long)a.Z - b.Z;
+        return x * x + y * y + z * z;
     }
 
     public override string ToString()

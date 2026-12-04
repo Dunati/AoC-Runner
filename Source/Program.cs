@@ -247,7 +247,7 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
 
     static void CopyFiles(int day)
     {
-        Directory.GetFiles(DayPath(0), "*.txt").AsParallel().ForAll(x => File.Copy(x, Path.Combine(DayPath(day), Path.GetFileName(x))));
+        Directory.GetFiles(DayPath(0), "*.yaml").AsParallel().ForAll(x => File.Copy(x, Path.Combine(DayPath(day), Path.GetFileName(x))));
     }
 
     static string DayPath(int day)
