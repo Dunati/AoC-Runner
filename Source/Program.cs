@@ -18,11 +18,11 @@ public static class Runner
             .OrderBy(x => x.Namespace, StringComparer.Ordinal);
     }
 
-    private static void RunAllDays()
+    private static async Task RunAllDays()
     {
         foreach (Type t in DayTypes())
         {
-            Run(t, 0);
+            await Run(t, 0);
         }
     }
 
@@ -159,7 +159,7 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
         return false;
     }
 
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         if (!Debugger.IsAttached)
         {
@@ -180,7 +180,7 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
         {
             if (args[0] == "all")
             {
-                RunAllDays();
+                await RunAllDays();
                 return;
             }
             else if (args[0] == "NewDay")
@@ -238,17 +238,20 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
 
             CopyFiles(day);
 
-            GetInput(day, AoC_Year, $"{DayPath(day)}/input1.txt").Wait();
+            await GetInput(day, AoC_Year, $"{DayPath(day)}/input1.txt");
         }
         else
         {
-            Run(type, part);
+            await Run(type, part);
         }
     }
 
     static void CopyFiles(int day)
     {
-        Directory.GetFiles(DayPath(0), "*.yaml").AsParallel().ForAll(x => File.Copy(x, Path.Combine(DayPath(day), Path.GetFileName(x))));
+        foreach (string file in Directory.GetFiles(DayPath(0), "*.yaml"))
+        {
+            File.Copy(file, Path.Combine(DayPath(day), Path.GetFileName(file)));
+        }
     }
 
     static string DayPath(int day)
@@ -256,14 +259,14 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
         return $"Source/Days/Day{day:00}";
     }
 
-    static void Run(Type type, int part)
+    static async Task Run(Type type, int part)
     {
         BaseDay day = (BaseDay)Activator.CreateInstance(type);
         
 
         int number = day.Number;
 
-        if (!GetInput(number, AoC_Year, $"{DayPath(number)}/input1.txt").Result)
+        if (!await GetInput(number, AoC_Year, $"{DayPath(number)}/input1.txt"))
         {
             return;
         }
