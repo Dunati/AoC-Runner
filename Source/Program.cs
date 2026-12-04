@@ -41,24 +41,41 @@ public static class Runner
     {
         if (!IsDayOpen(day, year))
         {
+            Trace.WriteLine("hold yer horses");
             return false;
         }
 
-
-        if (!File.Exists(filename))
+        if (File.Exists(filename))
         {
-            string cookie = File.ReadAllText(CookiePath);
+            return true;
+        }
+
+        try
+        {
+            string cookie = File.ReadAllText(CookiePath).Trim();
             var uri = new Uri("https://adventofcode.com");
             var cookies = new CookieContainer();
             cookies.Add(uri, new System.Net.Cookie("session", cookie));
-            using var file = new FileStream(filename, FileMode.Create, FileAccess.Write, FileShare.None);
             using var handler = new HttpClientHandler() { CookieContainer = cookies };
             using var client = new HttpClient(handler) { BaseAddress = uri };
             using var response = await client.GetAsync($"/{year}/day/{day}/input");
-            using var stream = await response.Content.ReadAsStreamAsync();
-            await stream.CopyToAsync(file);
+            response.EnsureSuccessStatusCode();
+            byte[] input = await response.Content.ReadAsByteArrayAsync();
+
+            await File.WriteAllBytesAsync(filename, input);
+            return true;
         }
-        return true;
+        catch (Exception e) when (e is HttpRequestException || e is TaskCanceledException || e is CookieException)
+        {
+            string hint = (e as HttpRequestException)?.StatusCode switch
+            {
+                HttpStatusCode.BadRequest or HttpStatusCode.InternalServerError => $" (the session token in {CookiePath} is probably invalid or expired)",
+                HttpStatusCode.NotFound => " (the puzzle does not exist or has not been released)",
+                _ => "",
+            };
+            Trace.WriteLine($"\nFailed to download the input for {year} day {day}: {e.Message}{hint}");
+            return false;
+        }
     }
 
     public static bool CheckCookie()
@@ -82,7 +99,6 @@ To download inputs you need to copy your AoC cookie to {CookiePath}:
         return true;
     }
 
-    // Returns the exit code of a git command, or null if git could not be started.
     static int? Git(string arguments)
     {
         try
@@ -105,8 +121,6 @@ To download inputs you need to copy your AoC cookie to {CookiePath}:
         }
     }
 
-    // .gitattributes marks puzzle inputs for encryption with git-crypt, but git silently ignores
-    // that filter in a clone where git-crypt has not been set up and commits the inputs in plaintext.
     public static bool CheckGitCrypt()
     {
         if (string.Equals(ConfigurationManager.AppSettings["RequireGitCrypt"], "false", StringComparison.OrdinalIgnoreCase))
@@ -114,7 +128,6 @@ To download inputs you need to copy your AoC cookie to {CookiePath}:
             return true;
         }
 
-        // Nothing can be committed if git is missing or this is not a repository.
         if (Git("rev-parse --is-inside-work-tree") != 0)
         {
             return true;
@@ -253,7 +266,6 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
 
         if (!GetInput(number, AoC_Year, $"{DayPath(number)}/input1.txt").Result)
         {
-            Trace.WriteLine("hold yer horses");
             return;
         }
 
