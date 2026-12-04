@@ -62,6 +62,7 @@ public static class Runner
             cookies.Add(uri, new System.Net.Cookie("session", cookie));
             using var handler = new HttpClientHandler() { CookieContainer = cookies };
             using var client = new HttpClient(handler) { BaseAddress = uri };
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("AoC-Runner/1.0 (+https://github.com/Dunati/AoC-Runner)");
             using var response = await client.GetAsync($"/{year}/day/{day}/input");
             response.EnsureSuccessStatusCode();
             byte[] input = await response.Content.ReadAsByteArrayAsync();
