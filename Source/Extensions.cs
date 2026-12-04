@@ -44,16 +44,11 @@
         return result;
     }
 
-    public static unsafe void Fill(this int[,] array, int value)
+    public static void Fill(this int[,] array, int value)
     {
-        fixed (int* ptr = &array[0, 0])
+        if (array.Length > 0)
         {
-            int* curr = ptr;
-            int* last = ptr + array.GetLength(0) * array.GetLength(1);
-            while (curr < last)
-            {
-                *curr++ = value;
-            }
+            System.Runtime.InteropServices.MemoryMarshal.CreateSpan(ref array[0, 0], array.Length).Fill(value);
         }
     }
 
