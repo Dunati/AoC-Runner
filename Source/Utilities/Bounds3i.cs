@@ -1,13 +1,17 @@
 ﻿
 record struct Bounds3i(V3i min, V3i max)
 {
-    public decimal Volume => ((decimal)max.X - min.X) * (max.Y - min.Y) * (max.Z - min.Z);
+    public static readonly Bounds3i Empty = new Bounds3i(new V3i(int.MaxValue), new V3i(int.MinValue));
+
+    public bool IsEmpty => !VolumePositive;
+
+    public decimal Volume => IsEmpty ? 0 : ((decimal)max.X - min.X) * ((decimal)max.Y - min.Y) * ((decimal)max.Z - min.Z);
     public Bounds3i Encapsulate(V3i p)
     {
         return new Bounds3i()
         {
             min = new V3i(Min(min.X, p.X), Min(min.Y, p.Y), Min(min.Z, p.Z)),
-            max = new V3i(Max(max.X, p.X), Max(max.Y, p.Y), Max(max.Z, p.Z)),
+            max = new V3i(Max(max.X, p.X + 1), Max(max.Y, p.Y + 1), Max(max.Z, p.Z + 1)),
         };
     }
 
@@ -38,14 +42,17 @@ record struct Bounds3i(V3i min, V3i max)
     public bool Contains(V3i p)
     {
         return
-            p.X >= min.X && p.X <= max.X &&
-            p.Y >= min.Y && p.Y <= max.Y &&
-            p.Z >= min.Z && p.Z <= max.Z;
+            p.X >= min.X && p.X < max.X &&
+            p.Y >= min.Y && p.Y < max.Y &&
+            p.Z >= min.Z && p.Z < max.Z;
     }
 
     public bool Contains(Bounds3i p)
     {
-        return Contains(p.min) && Contains(p.max);
+        return
+            p.min.X >= min.X && p.max.X <= max.X &&
+            p.min.Y >= min.Y && p.max.Y <= max.Y &&
+            p.min.Z >= min.Z && p.max.Z <= max.Z;
     }
 
     public bool Overlaps(Bounds3i b)
@@ -89,16 +96,16 @@ record struct Bounds3i(V3i min, V3i max)
     {
         if (value > max.X)
         {
-            return new Bounds3i[] { this, default };
+            return new Bounds3i[] { this, Empty };
         }
         if (value < min.X)
         {
-            return new Bounds3i[] { default, this };
+            return new Bounds3i[] { Empty, this };
         }
         return new Bounds3i[]
         {
-            value > min.X?LowX(value):default,
-            value < max.X?HighX(value):default,
+            value > min.X?LowX(value):Empty,
+            value < max.X?HighX(value):Empty,
         };
     }
 
@@ -116,16 +123,16 @@ record struct Bounds3i(V3i min, V3i max)
     {
         if (value > max.Y)
         {
-            return new Bounds3i[] { this, default };
+            return new Bounds3i[] { this, Empty };
         }
         if (value < min.Y)
         {
-            return new Bounds3i[] { default, this };
+            return new Bounds3i[] { Empty, this };
         }
         return new Bounds3i[]
         {
-            value > min.Y?LowY(value):default,
-            value < max.Y?HighY(value):default,
+            value > min.Y?LowY(value):Empty,
+            value < max.Y?HighY(value):Empty,
         };
     }
 
@@ -143,16 +150,16 @@ record struct Bounds3i(V3i min, V3i max)
     {
         if (value > max.Z)
         {
-            return new Bounds3i[] { this, default };
+            return new Bounds3i[] { this, Empty };
         }
         if (value < min.Z)
         {
-            return new Bounds3i[] { default, this };
+            return new Bounds3i[] { Empty, this };
         }
         return new Bounds3i[]
         {
-            value > min.Z?LowZ(value):default,
-            value < max.Z?HighZ(value):default,
+            value > min.Z?LowZ(value):Empty,
+            value < max.Z?HighZ(value):Empty,
         };
     }
 

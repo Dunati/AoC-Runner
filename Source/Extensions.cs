@@ -20,7 +20,7 @@
     }
     public static int NextPowerOfTwo(this int value)
     {
-        return 1 << ((int)Log2(value) + 1);
+        return value <= 0 ? 1 : 1 << (System.Numerics.BitOperations.Log2((uint)value) + 1);
     }
     public static int[][] ToJaggedDigitArray(this string str)
     {
@@ -65,36 +65,36 @@
 
     public static IEnumerable<double> ToDoubles(this string str, string separator = "\r\n")
     {
-        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToDoubles(separator);
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToDoubles();
     }
-    public static IEnumerable<double> ToDoubles(this IEnumerable<string> str, string separator = "\r\n")
+    public static IEnumerable<double> ToDoubles(this IEnumerable<string> str)
     {
         return str.Select(x => Convert.ToDouble(x));
     }
 
     public static IEnumerable<Int16> ToShorts(this string str, int @base = 10, string separator = "\r\n")
     {
-        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToShorts(@base, separator);
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToShorts(@base);
     }
-    public static IEnumerable<Int16> ToShorts(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
+    public static IEnumerable<Int16> ToShorts(this IEnumerable<string> str, int @base = 10)
     {
         return str.Select(x => Convert.ToInt16(x, @base));
     }
 
     public static IEnumerable<int> ToInts(this string str, int @base = 10, string separator = "\r\n")
     {
-        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToInts(@base, separator);
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToInts(@base);
     }
-    public static IEnumerable<int> ToInts(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
+    public static IEnumerable<int> ToInts(this IEnumerable<string> str, int @base = 10)
     {
         return str.Select(x => Convert.ToInt32(x, @base));
     }
 
     public static IEnumerable<Int64> ToInt64s(this string str, int @base = 10, string separator = "\r\n")
     {
-        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToInt64s(@base, separator);
+        return str.Split(separator.ToCharArray(), StringSplitOptions.RemoveEmptyEntries).ToInt64s(@base);
     }
-    public static IEnumerable<Int64> ToInt64s(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
+    public static IEnumerable<Int64> ToInt64s(this IEnumerable<string> str, int @base = 10)
     {
         return str.Select(x => Convert.ToInt64(x, @base));
     }
@@ -102,9 +102,9 @@
     {
         return str.ToInts(@base, separator).OrderBy(x => x).ToArray();
     }
-    public static IEnumerable<int> ToSortedInt(this IEnumerable<string> str, int @base = 10, string separator = "\r\n")
+    public static IEnumerable<int> ToSortedInt(this IEnumerable<string> str, int @base = 10)
     {
-        return str.ToInts(@base, separator).OrderBy(x => x).ToArray();
+        return str.ToInts(@base).OrderBy(x => x).ToArray();
     }
     public static IEnumerable<String> Lines(this string str)
     {
