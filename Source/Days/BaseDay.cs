@@ -157,7 +157,7 @@ public class BaseDay
         return passed;
     }
 
-    public string Name => this.GetType().Namespace.TrimStart('_');
+    public string Name => this.GetType().Namespace;
 
     public int Number => int.Parse(Name[3..]);
 

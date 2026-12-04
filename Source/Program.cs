@@ -10,13 +10,17 @@ public static class Runner
     private static readonly string CookiePath = ConfigurationManager.AppSettings["CookieFile"];
     private static readonly int AoC_Year = int.Parse(ConfigurationManager.AppSettings["Year"]);
 
+
+    static IEnumerable<Type> DayTypes()
+    {
+        return Assembly.GetExecutingAssembly().GetTypes()
+            .Where(x => typeof(BaseDay).IsAssignableFrom(x) && !x.IsAbstract && x.Namespace != null)
+            .OrderBy(x => x.Namespace, StringComparer.Ordinal);
+    }
+
     private static void RunAllDays()
     {
-        foreach (Type t in Assembly.GetExecutingAssembly().GetTypes().Where(x => x.Name.StartsWith("Day")).OrderBy(x => x.Name))
-        {
-            Run(t, 0);
-        }
-        foreach (Type t in Assembly.GetExecutingAssembly().GetTypes().Where(x => x.Name.StartsWith("_Day")).OrderBy(x => x.Name))
+        foreach (Type t in DayTypes())
         {
             Run(t, 0);
         }
@@ -204,32 +208,26 @@ To run without git-crypt, set RequireGitCrypt to false in App.config.
         }
         if (day == 0)
         {
-            type = Assembly.GetExecutingAssembly().GetTypes().Where(x => x.Name.StartsWith("Day")).OrderBy(x => x.Namespace).Last();
-            if (type.Namespace == null){
+            type = DayTypes().LastOrDefault();
+            if (type == null)
+            {
                 Trace.WriteLine("No days created, automatically generating a new day for you");
                 newDay = true;
             }
         }
         else
         {
-            type = Assembly.GetExecutingAssembly().GetType($"Day{day:00}.Day");
+            type = DayTypes().FirstOrDefault(x => x.Namespace == $"Day{day:00}");
             if (type == null)
             {
-                Trace.WriteLine($"Cannot find class Day{day:00} specified on the command line");
+                Trace.WriteLine($"Cannot find a solution for day {day} specified on the command line");
                 return;
             }
         }
 
         if (newDay)
         {
-            if (type.Namespace == null)
-            {
-                day = 1;
-            }
-            else
-            {
-                day = int.Parse(type.Namespace[^2..]) + 1;
-            }
+            day = type == null ? 1 : int.Parse(type.Namespace[3..]) + 1;
             Directory.CreateDirectory($"{DayPath(day)}");
             string template = File.ReadAllText($"{DayPath(0)}/Day.cs");
             using var stream = new StreamWriter($"{DayPath(day)}/Day.cs");
