@@ -86,36 +86,6 @@ public class BaseDay
         }
     }
 
-    public string TestInput(int part, int testNum)
-    {
-        string testName = $"Source/Days/{Name}/test{part}-{testNum}.txt";
-        if (!File.Exists(testName))
-        {
-            if (part != 1)
-            {
-                return TestInput(1, testNum);
-            }
-            if (testNum != 1)
-            {
-                return TestInput(part, 1);
-            }
-            return null;
-        }
-
-        return File.ReadAllText(testName);
-    }
-
-    public string TestResult(int part, int testNum)
-    {
-        string testName = $"Source/Days/{Name}/result{part}-{testNum}.txt";
-        if (!File.Exists(testName))
-        {
-            return null;
-        }
-
-        return File.ReadAllText(testName);
-    }
-
     public virtual string Run(int part, string rawData, bool isTest) { InTest = isTest; return Run(part, rawData); }
 
     public bool RunTests(int part)
